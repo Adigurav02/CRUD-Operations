@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="crudApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AngularJS CRUD Application</title>
+    <!-- Bootstrap for styling -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <!-- AngularJS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <!-- App script -->
+    <script src="app.js"></script>
+    <style>
+        .container {
+            padding-top: 30px;
+        }
+        .action-buttons button {
+            margin-right: 5px;
+        }
+        .top-buttons button {
+            margin-right: 5px; /* Adjusted margin for left alignment */
+        }
+    </style>
+</head>
+<body ng-controller="PostController" class="container">
+
+    <!-- --- THIS SECTION HAS BEEN CHANGED --- -->
+    <div class="mb-4">
+        <h2>📰 AngularJS CRUD Demo</h2>
+        <button class="btn btn-primary mt-2" ng-click="toggleForm()">
+            {{ formVisible ? 'Close Form' : 'Create New Post' }}
+        </button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div ng-if="loading" class="alert alert-info">
+        Loading...
+    </div>
+
+    <!-- Create/Edit Form -->
+    <div ng-if="formVisible" class="card card-body mb-4">
+        
+        <form name="postForm" ng-submit="savePost()" novalidate>
+            
+            <!-- 1. Top Buttons (Side-by-side) -->
+            <div class="form-group top-buttons">
+                <!-- 'Add' button is enabled only when NOT in edit mode -->
+                <button type="submit" class="btn btn-primary" ng-disabled="editMode || postForm.$invalid">
+                    Add
+                </button>
+                <!-- 'Edit' button is enabled only when IN edit mode -->
+                <button type="submit" class="btn btn-warning" ng-disabled="!editMode || postForm.$invalid">
+                    Edit
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" class="form-control" id="title" name="title"
+                       ng-model="postData.title"
+                       placeholder="Enter post title" required>
+                <div ng-show="postForm.title.$touched && postForm.title.$invalid" class="text-danger">
+                    Title is required.
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="body">Body</label>
+                <textarea class="form-control" id="body" name="body"
+                          ng-model="postData.body"
+                          rows="4" placeholder="Enter post content" required></textarea>
+                <div ng-show="postForm.body.$touched && postForm.body.$invalid" class="text-danger">
+                    Body is required.
+                </div>
+            </div>
+
+            <!-- 2. Bottom Buttons -->
+            <button type="submit" class="btn btn-success" ng-disabled="postForm.$invalid">Save</button>
+            <button type="button" class="btn btn-secondary" ng-click="clearFormFields()">Clear</button>
+        </form>
+
+    </div>
+
+    <!-- Posts List Table -->
+    <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th>Title</th>
+                <th style="width: 150px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr ng-repeat="post in posts">
+                <td>{{ post.title }}</td>
+                <td class="action-buttons">
+                    <button class="btn btn-sm btn-warning" ng-click="editPost(post)">Edit</button>
+                    <button class="btn btn-sm btn-danger" ng-click="deletePost(post.id)">Delete</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- "Show More/Less Records" Buttons -->
+    <div class="text-center mt-4 mb-4">
+        <!-- Show this button when NOT all posts are shown -->
+        <button class="btn btn-info" ng-if="!allPostsShown && allPosts.length > 10" ng-click="showAllPosts()">
+            Show More Records
+        </button>
+        <!-- Show this button when ALL posts are shown -->
+        <button class="btn btn-secondary" ng-if="allPostsShown" ng-click="showLessPosts()">
+            Show Less
+        </button>
+    </div>
+
+</body>
+</html>
